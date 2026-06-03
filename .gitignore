@@ -1,0 +1,45 @@
+# Git Ignore configurations
+
+# Node.js
+**/node_modules/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/.pnpm-debug.log*
+
+# Vite / Frontend build
+**/dist/
+**/.vite/
+
+# .NET / C#
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE / Editor configurations
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment & local credentials configs
+appsettings.Development.json
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Agent metadata
+.gstack/
+.gstack-backup/
+.github-agents-backup/
+.github/
+__temp-repo-clone__/
+output/
