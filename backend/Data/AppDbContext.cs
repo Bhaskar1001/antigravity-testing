@@ -1,37 +1,45 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.Data
+namespace backend.Data;
+
+public class AppDbContext : DbContext
 {
-    public class AppDbContext : DbContext
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<User> Users => Set<User>();
+    public DbSet<OtpCode> OtpCodes => Set<OtpCode>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<PasswordHistory> PasswordHistories => Set<PasswordHistory>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<User>(entity =>
         {
-        }
+            entity.HasIndex(u => u.Email).IsUnique();
+            entity.Property(u => u.Role).HasDefaultValue("Receptionist");
+            entity.Property(u => u.FailedAttempts).HasDefaultValue(0);
+        });
 
-        public DbSet<User> Users => Set<User>();
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        modelBuilder.Entity<OtpCode>(entity =>
         {
-            base.OnModelCreating(modelBuilder);
+            entity.HasIndex(o => o.Email);
+            entity.Property(o => o.IsUsed).HasDefaultValue(false);
+        });
 
-            // Configure snake_case database naming convention (as per stack profile: "database columns: snake_case")
-            modelBuilder.Entity<User>(entity =>
-            {
-                entity.ToTable("users");
-                
-                entity.Property(e => e.Id).HasColumnName("id");
-                entity.Property(e => e.FullName).HasColumnName("full_name");
-                entity.Property(e => e.LastNameUsername).HasColumnName("last_name_username");
-                entity.Property(e => e.Email).HasColumnName("email");
-                entity.Property(e => e.PhoneDob).HasColumnName("phone_dob");
-                entity.Property(e => e.PasswordHash).HasColumnName("password_hash");
-                entity.Property(e => e.AdditionalField).HasColumnName("additional_field");
-                entity.Property(e => e.FinalField).HasColumnName("final_field");
-                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
-                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+        modelBuilder.Entity<AuditLog>(entity =>
+        {
+            entity.HasIndex(a => a.Timestamp);
+            entity.HasIndex(a => a.Username);
+        });
 
-                entity.HasIndex(e => e.Email).IsUnique();
-            });
-        }
+        modelBuilder.Entity<PasswordHistory>(entity =>
+        {
+            entity.HasOne(ph => ph.User)
+                  .WithMany(u => u.PasswordHistories)
+                  .HasForeignKey(ph => ph.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }
